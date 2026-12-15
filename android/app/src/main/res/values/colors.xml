@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_pink">#FFF8FC</color>
+    <color name="splash_pink_deep">#FF1493</color>
+	<color name="ic_launcher_background">#FFF0F7</color>
+</resources>
