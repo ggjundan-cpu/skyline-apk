@@ -70,7 +70,7 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
 
   String _formatTime(int unix) {
     final d = DateTime.fromMillisecondsSinceEpoch(unix * 1000);
-    return DateFormat('dd MMM yyyy · HH:mm', 'id').format(d);
+    return DateFormat('dd MMM yyyy · HH:mm').format(d);
   }
 
   String _displayName(Map<String, dynamic> t) {
