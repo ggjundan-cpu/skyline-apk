@@ -25,9 +25,9 @@ class RoleConfig {
   };
 
   static const productPrices = {
-    'member': 50000,
-    'reseller': 250000,
-    'owner': 500000,
+    'member': 25000,
+    'reseller': 55000,
+    'owner': 80000,
   };
 
   static List<String> trialOptions(String myRole, String targetRole) {

@@ -70,6 +70,18 @@ class _HelperScreenState extends State<HelperScreen> {
         Navigator.pop(context);
         showSyncSnack(context, 'Cache berhasil di-reset. Silakan login ulang.', success: true);
       }
+    } else if (data['status'] == 'rejected') {
+      _pollTimer?.cancel();
+      if (mounted) {
+        Navigator.pop(context);
+        showSyncSnack(context, 'Permintaan reset ditolak owner.', error: true);
+      }
+    } else if (data['status'] == 'rejected') {
+      _pollTimer?.cancel();
+      if (mounted) {
+        Navigator.pop(context);
+        showSyncSnack(context, 'Permintaan reset ditolak owner.', error: true);
+      }
     }
   }
 
@@ -87,6 +99,44 @@ class _HelperScreenState extends State<HelperScreen> {
             const Text('Bayar Reset', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text('Rp ${NumberFormat.decimalPattern('id').format(amount)}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.accent2)),
+            const SizedBox(height: 12),
+            if ((_qrisData?['qr_image']?.toString() ?? '').startsWith('http'))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  _qrisData!['qr_image'].toString(),
+                  height: 220,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Text('QR tidak dapat dimuat'),
+                ),
+              ),
+            if (_qrisData?['manual'] == true) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Scan QR DANZSTORE, lalu tunggu ACC owner.',
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 12),
+            if ((_qrisData?['qr_image']?.toString() ?? '').startsWith('http'))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  _qrisData!['qr_image'].toString(),
+                  height: 220,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Text('QR tidak dapat dimuat'),
+                ),
+              ),
+            if (_qrisData?['manual'] == true) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Scan QR DANZSTORE, lalu tunggu ACC owner.',
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 12),
             Text('Timer: $_timeLeft detik', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             const SizedBox(height: 16),

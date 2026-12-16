@@ -6,8 +6,8 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 
 abstract final class DesignCredit {
-  static const label = 'Design By : @Otapengenkawin';
-  static const handle = '@Otapengenkawin';
+  static const label = 'by @dazxneltraz12';
+  static const handle = '@dazxneltraz12';
 }
 
 class DesignWatermarkInline extends StatelessWidget {
