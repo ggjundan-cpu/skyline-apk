@@ -68,6 +68,45 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
     return base.replaceAll(RegExp(r'/+$'), '') + path;
   }
 
+  String _formatAddress(String raw) {
+    if (raw.isEmpty) return '';
+    try {
+      final p = jsonDecode(raw) as Map<String, dynamic>;
+      final fields = <List<String>>[
+        ['Desa', 'desa'], ['Kecamatan', 'kecamatan'], ['Kota', 'kota'],
+        ['Provinsi', 'provinsi'], ['Kode Pos', 'kodepos'], ['Negara', 'negara'],
+      ];
+      final out = <String>[];
+      for (final f in fields) {
+        final v = (p[f[1]] ?? '').toString().trim();
+        if (v.isNotEmpty) out.add('${f[0]}: $v');
+      }
+      return out.isEmpty ? raw : out.join('\n');
+    } catch (_) { return raw; }
+  }
+
+  String _formatDeviceInfo(String raw) {
+    if (raw.isEmpty) return '';
+    try {
+      final p = jsonDecode(raw) as Map<String, dynamic>;
+      final out = <String>[];
+      if (p['ram'] != null) out.add('RAM: ${p['ram']}');
+      if (p['cpu'] != null) out.add('CPU: ${p['cpu']}');
+      if (p['baterai'] != null) out.add('Baterai: ${p['baterai']}');
+      return out.isEmpty ? raw : out.join('\n');
+    } catch (_) { return raw; }
+  }
+
+  void _openViewer(List<String> photos, int index) {
+    Navigator.push(context, MaterialPageRoute(
+      builder: (_) => _PhotoViewerModal(
+        photos: photos,
+        fullUrl: _fullUrl,
+        initialIndex: index,
+      ),
+    ));
+  }
+
   String _formatTime(int unix) {
     final d = DateTime.fromMillisecondsSinceEpoch(unix * 1000);
     return DateFormat('dd MMM yyyy · HH:mm').format(d);
@@ -207,10 +246,12 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
                           itemCount: photos.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 8),
                           itemBuilder: (context, i) {
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Image.network(
-                                _fullUrl(photos[i]),
+                            return GestureDetector(
+                              onTap: () => _openViewer(photos, i),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.network(
+                                  _fullUrl(photos[i]),
                                 width: 180,
                                 height: 200,
                                 fit: BoxFit.cover,
@@ -221,6 +262,7 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
                                   child: const Icon(Icons.image_not_supported_rounded),
                                 ),
                               ),
+                            ),
                             );
                           },
                         ),
@@ -252,9 +294,9 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
                       ),
                     const SizedBox(height: 8),
                     if ((t['address'] ?? '').toString().isNotEmpty)
-                      _infoRow('Alamat', t['address'].toString()),
+                      _infoRow('Alamat', _formatAddress(t['address'].toString())),
                     if ((t['device_info'] ?? '').toString().isNotEmpty)
-                      _infoRow('Device', t['device_info'].toString()),
+                      _infoRow('Device', _formatDeviceInfo(t['device_info'].toString())),
                     if ((t['user_agent'] ?? '').toString().isNotEmpty)
                       _infoRow('User Agent', t['user_agent'].toString()),
                     if ((t['link_short_url'] ?? '').toString().isNotEmpty)
@@ -458,6 +500,230 @@ class _TargetCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: const Icon(Icons.person_rounded, color: AppColors.dashAccent, size: 28),
+    );
+  }
+}
+
+
+class _PhotoViewerModal extends StatefulWidget {
+  const _PhotoViewerModal({
+    required this.photos,
+    required this.fullUrl,
+    required this.initialIndex,
+  });
+
+  final List<String> photos;
+  final String Function(String) fullUrl;
+  final int initialIndex;
+
+  @override
+  State<_PhotoViewerModal> createState() => _PhotoViewerModalState();
+}
+
+class _PhotoViewerModalState extends State<_PhotoViewerModal> {
+  late int _current;
+  late PageController _pageCtrl;
+  bool _showGrid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.initialIndex;
+    _pageCtrl = PageController(initialPage: _current);
+  }
+
+  @override
+  void dispose() {
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
+  void _goPrev() {
+    if (_current > 0) {
+      _pageCtrl.previousPage(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _goNext() {
+    if (_current < widget.photos.length - 1) {
+      _pageCtrl.nextPage(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _jumpTo(int i) {
+    _pageCtrl.dispose();
+    setState(() {
+      _current = i;
+      _showGrid = false;
+      _pageCtrl = PageController(initialPage: i);
+    });
+  }
+
+  Widget _navBtn(String label, {VoidCallback? onTap, Color bg = AppColors.neoBlack, Color fg = AppColors.neoWhite}) {
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: AppColors.neoBlack, width: 2),
+            boxShadow: onTap == null ? null : NeoShadow.hardSm(),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppTypography.fontFamily,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: onTap == null ? fg.withValues(alpha: 0.4) : fg,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.photos.length;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: _showGrid ? _buildGrid(total) : _buildViewer(total),
+      ),
+    );
+  }
+
+  Widget _buildViewer(int total) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            '${_current + 1} / $total',
+            style: const TextStyle(
+              fontFamily: AppTypography.fontFamily,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.neoCyan,
+              letterSpacing: 1.5,
+            ),
+          ),
+        ),
+        Expanded(
+          child: PageView.builder(
+            controller: _pageCtrl,
+            itemCount: total,
+            onPageChanged: (i) => setState(() => _current = i),
+            itemBuilder: (context, i) {
+              return InteractiveViewer(
+                minScale: 1.0,
+                maxScale: 4.0,
+                child: Center(
+                  child: Image.network(
+                    widget.fullUrl(widget.photos[i]),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.broken_image_rounded,
+                      color: Colors.white54,
+                      size: 64,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _navBtn('PREV', onTap: _current > 0 ? _goPrev : null),
+              const SizedBox(width: 8),
+              _navBtn('NEXT', onTap: _current < total - 1 ? _goNext : null, bg: AppColors.neoCyan, fg: AppColors.neoBlack),
+              const SizedBox(width: 8),
+              _navBtn('SEMUA FOTO', onTap: () => setState(() => _showGrid = true)),
+              const SizedBox(width: 8),
+              _navBtn('TUTUP', onTap: () => Navigator.pop(context), bg: AppColors.error, fg: AppColors.neoWhite),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGrid(int total) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'SEMUA FOTO ($total)',
+                style: const TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.neoCyan,
+                  letterSpacing: 1,
+                ),
+              ),
+              _navBtn('KEMBALI', onTap: () => setState(() => _showGrid = false), bg: AppColors.neoCyan, fg: AppColors.neoBlack),
+            ],
+          ),
+        ),
+        Expanded(
+          child: GridView.builder(
+            padding: const EdgeInsets.all(12),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+            ),
+            itemCount: total,
+            itemBuilder: (context, i) {
+              final active = i == _current;
+              return GestureDetector(
+                onTap: () => _jumpTo(i),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: active ? AppColors.neoCyan : Colors.white24,
+                      width: active ? 2 : 1,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Image.network(
+                      widget.fullUrl(widget.photos[i]),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.white10,
+                        child: const Icon(Icons.broken_image_rounded, size: 20, color: Colors.white38),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
