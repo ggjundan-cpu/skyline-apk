@@ -43,7 +43,7 @@ class SkylineToolsDrawer extends StatelessWidget {
     _ToolCategory(
       icon: Icons.smart_toy_outlined,
       title: 'AI Tools',
-      subtitle: 'DAZXNELTRAZ V2 AI chat',
+      subtitle: 'dazxneltraz agent chat',
       stat: 'Brain',
     ),
     _ToolCategory(
@@ -159,7 +159,7 @@ class SkylineToolsDrawer extends StatelessWidget {
       tools: [
         _SheetToolDef(
           icon: Icons.auto_awesome_rounded,
-          label: 'DAZXNELTRAZ V2 AI Chat',
+          label: 'dazxneltraz agent Chat',
           subtitle: 'Asisten pintar Bahasa Indonesia',
           screen: AiChatScreen(username: username, role: role),
         ),
@@ -307,7 +307,7 @@ class _ToolsDrawerHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('DAZXNELTRAZ V2 TOOLS', style: AppTypography.statLabel().copyWith(letterSpacing: 1.6, color: AppColors.dashAccent)),
+              Text('dazxneltraz v2 TOOLS', style: AppTypography.statLabel().copyWith(letterSpacing: 1.6, color: AppColors.dashAccent)),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

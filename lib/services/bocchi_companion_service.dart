@@ -51,7 +51,7 @@ const _allScreens = <_ScreenDef>[
   _ScreenDef('settings', 'Pengaturan'),
   _ScreenDef('tiktok', 'TikTok Downloader'),
   _ScreenDef('instagram', 'Instagram Downloader'),
-  _ScreenDef('aichat', 'DAZXNELTRAZ V2 AI Chat'),
+  _ScreenDef('aichat', 'dazxneltraz agent Chat'),
   _ScreenDef('storan', 'Storan Akun'),
   _ScreenDef('buatakun', 'Buat Akun'),
 ];
@@ -276,8 +276,8 @@ class BocchiCompanionService extends ChangeNotifier {
     if (messages.isEmpty) {
       messages.add(BocchiMessage(
         isUser: false,
-        text: 'Halo $_username. Saya SKY, asisten aplikasi DAZXNELTRAZ V2. Ada yang bisa dibantu?'
-            'VTuber kecil yang suka gitar sama Sheila on 7 di DAZXNELTRAZ V2 ini... '
+        text: 'Halo $_username. Saya dazxneltraz agent, asisten aplikasi dazxneltraz v2. Ada yang bisa dibantu?'
+            'VTuber kecil yang suka gitar sama Sheila on 7 di dazxneltraz v2 ini... '
             'Kamu bisa langsung ngobrol aja sama aku... atau suruh aku buka menu apa aja... '
             'umm... aku di sini kok...',
       ));
@@ -300,11 +300,11 @@ class BocchiCompanionService extends ChangeNotifier {
   String get _systemPrompt {
     final list = _allowedScreens.map((s) => '${s.key} (${s.label})').join(', ');
     return '''
-Kamu adalah SKY — asisten AI resmi aplikasi DAZXNELTRAZ V2.
+Kamu adalah dazxneltraz agent — asisten AI resmi aplikasi dazxneltraz v2.
 Kepribadian: profesional, ringkas, membantu, tenang. Bukan karakter anime/VTuber.
 - Balas SELALU Bahasa Indonesia, jelas, maksimal 2-3 kalimat.
 - Jangan yapping, jangan roleplay malu-malu, jangan *aksi* berlebihan.
-- Fokus bantu navigasi aplikasi dan jawab pertanyaan user tentang fitur DAZXNELTRAZ V2.
+- Fokus bantu navigasi aplikasi dan jawab pertanyaan user tentang fitur dazxneltraz v2.
 - Jika user hanya basa-basi singkat, balas singkat saja.
 
 Nama pengguna: $_username, role: $_role.
@@ -318,7 +318,7 @@ Kalau cuma ngobrol biasa, JANGAN panggil function apa pun, cukup balas sebagai a
         'type': 'function',
         'function': {
           'name': 'open_screen',
-          'description': 'Membuka menu/fitur/halaman tertentu di aplikasi DAZXNELTRAZ V2 untuk pengguna.',
+          'description': 'Membuka menu/fitur/halaman tertentu di aplikasi dazxneltraz v2 untuk pengguna.',
           'parameters': {
             'type': 'object',
             'properties': {

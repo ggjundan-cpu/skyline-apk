@@ -41,7 +41,7 @@ class _MusicScreenState extends State<MusicScreen> {
       data: AppTheme.light(),
       child: Scaffold(
         appBar: AppBar(
-          title: Text('DAZXNELTRAZ V2 MUSIC', style: AppTypography.brand(size: 20)),
+          title: Text('dazxneltraz v2 MUSIC', style: AppTypography.brand(size: 20)),
         ),
         body: SakuraMeshBackground(
           child: Consumer<MusicPlayerService>(

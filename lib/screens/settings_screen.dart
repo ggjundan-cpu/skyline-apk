@@ -331,7 +331,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'APK target (DAZXNELTRAZ V2-Target.apk) sudah jadi. Salin uid.json di atas, buka APK pakai MT Manager, ganti assets/uid.json, install.',
+                              'APK target (dazxneltraz v2-Target.apk) sudah jadi. Salin uid.json di atas, buka APK pakai MT Manager, ganti assets/uid.json, install.',
                               style: AppTypography.welcomeMeta().copyWith(fontSize: 11, height: 1.45),
                             ),
                           ],

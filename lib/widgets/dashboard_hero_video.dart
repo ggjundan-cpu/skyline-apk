@@ -104,7 +104,7 @@ class _DashboardHeroVideoState extends State<DashboardHeroVideo> {
                   right: 16,
                   bottom: 12,
                   child: Text(
-                    'DAZXNELTRAZ V2',
+                    'dazxneltraz v2',
                     style: AppTypography.brandLogo(
                       size: 22,
                       color: const Color(0xFFFF69B4),

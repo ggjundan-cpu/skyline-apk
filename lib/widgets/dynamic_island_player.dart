@@ -242,7 +242,7 @@ class _ExpandedCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'DAZXNELTRAZ V2 MUSIC',
+                  'dazxneltraz v2 MUSIC',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 10,

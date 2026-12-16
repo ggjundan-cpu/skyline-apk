@@ -339,7 +339,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           child: Column(
                             children: [
                               Text(
-                                'DAZXNELTRAZ V2 · 2026',
+                                'dazxneltraz v2 · 2026',
                                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                       color: AppColors.dashTextMuted,
                                       letterSpacing: 2.2,
@@ -449,7 +449,7 @@ class _LoginUnifiedCard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'AKSES PANEL DAZXNELTRAZ V2',
+                                  'AKSES PANEL dazxneltraz v2',
                                   style: TextStyle(
                                     fontSize: 9,
                                     letterSpacing: 2.4,
@@ -848,7 +848,7 @@ class _LoginBootLoader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'DAZXNELTRAZ V2',
+          'dazxneltraz v2',
           style: TextStyle(
             fontFamily: 'Genetic',
             fontSize: 30,

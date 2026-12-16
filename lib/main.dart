@@ -31,7 +31,7 @@ class SkylineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BocchiCompanionService()),
       ],
       child: MaterialApp(
-        title: 'DAZXNELTRAZ V2',
+        title: 'dazxneltraz v2',
         debugShowCheckedModeBanner: false,
         navigatorKey: appNavigatorKey,
         theme: AppTheme.light(),

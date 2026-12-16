@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/sync_backgrounds.dart';
+import '../../config/gemini_config.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key, required this.username, required this.role});
@@ -27,12 +28,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
   static const _prefsKey = 'dazx_ai_chat_history';
 
   String get _systemPrompt =>
-      'Kamu adalah DAZXNELTRAZ V2 AI, asisten digital untuk panel DAZXNELTRAZ V2 — This Is My Era. '
+      'Kamu adalah dazxneltraz agent, asisten digital untuk panel dazxneltraz v2 — This Is My Era. '
       'Kamu berbicara dalam Bahasa Indonesia dengan gaya ramah dan profesional. '
       'Pengguna saat ini: ${widget.username} (role: ${widget.role}). '
-      'Kamu membantu tentang fitur DAZXNELTRAZ V2: remote device, SMS panel, kontrol perangkat, '
+      'Kamu membantu tentang fitur dazxneltraz v2: remote device, SMS panel, kontrol perangkat, '
       'buat akun, pengaturan profil, dan tools downloader (TikTok & Instagram). '
-      'Jawab ringkas dan informatif. Jangan mengaku sebagai ChatGPT atau AI lain — kamu adalah DAZXNELTRAZ V2 AI.';
+      'Jawab ringkas dan informatif. Jangan mengaku sebagai ChatGPT atau AI lain — kamu adalah dazxneltraz agent.';
 
   @override
   void initState() {
@@ -83,28 +84,38 @@ class _AiChatScreenState extends State<AiChatScreen> {
         ..._messages.map((m) => {'role': m['role'].toString(), 'content': m['content'].toString()}),
       ];
 
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('https://api.deepai.org/hacking_is_a_serious_crime'),
-      );
-      request.fields['chat_style'] = 'chat';
-      request.fields['chatHistory'] = jsonEncode(chatHistory);
-      request.fields['model'] = 'standard';
-      request.fields['hacker_is_stinky'] = 'very_stinky';
+      final res = await http.post(
+        GeminiConfig.endpoint,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'model': GeminiConfig.model,
+          'messages': chatHistory,
+          'stream': false,
+        }),
+      ).timeout(const Duration(seconds: 45));
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
-
-      if (response.statusCode == 200) {
-        setState(() => _messages.add({'role': 'assistant', 'content': response.body}));
+      if (res.statusCode == 200) {
+        final j = jsonDecode(res.body);
+        String content = '';
+        if (j is Map) {
+          if (j['content'] is String && (j['content'] as String).isNotEmpty) {
+            content = j['content'] as String;
+          } else if (j['message'] is Map && j['message']['content'] is String) {
+            content = j['message']['content'] as String;
+          } else if (j['choices'] is List && j['choices'].isNotEmpty && j['choices'][0] is Map) {
+            final m = j['choices'][0]['message'];
+            if (m is Map && m['content'] is String) content = m['content'] as String;
+          }
+        }
+        setState(() => _messages.add({'role': 'assistant', 'content': content.isEmpty ? '(kosong)' : content}));
       } else {
         setState(() => _messages.add({
               'role': 'assistant',
-              'content': 'Sistem mengalami gangguan (Code: ${response.statusCode}).',
+              'content': 'Sistem mengalami gangguan (Code: ${res.statusCode}).',
             }));
       }
     } catch (_) {
-      setState(() => _messages.add({'role': 'assistant', 'content': 'Koneksi ke DAZXNELTRAZ V2 AI terputus.'}));
+      setState(() => _messages.add({'role': 'assistant', 'content': 'Koneksi ke dazxneltraz agent terputus.'}));
     } finally {
       if (mounted) setState(() => _isLoading = false);
       _scrollToBottom();
@@ -157,7 +168,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       child: Scaffold(
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          title: Text('DAZXNELTRAZ V2 AI', style: AppTypography.brand(size: 18)),
+          title: Text('dazxneltraz agent', style: AppTypography.brand(size: 18)),
           actions: [
             if (_messages.isNotEmpty)
               Padding(
@@ -294,7 +305,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 18),
             Text('Halo, $username!', style: AppTypography.welcomeName()),
             const SizedBox(height: 6),
-            Text('DAZXNELTRAZ V2 AI siap membantu.', style: AppTypography.menuSubtitle()),
+            Text('dazxneltraz agent siap membantu.', style: AppTypography.menuSubtitle()),
             const SizedBox(height: 4),
             Text('Ketik apapun untuk memulai.', style: AppTypography.welcomeMeta()),
           ],
@@ -340,7 +351,7 @@ class _MessageBubble extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isUser ? 'KAMU' : 'DAZXNELTRAZ V2 AI',
+                  isUser ? 'KAMU' : 'dazxneltraz agent',
                   style: AppTypography.statLabel().copyWith(
                     fontSize: 9,
                     color: isUser ? Colors.white : AppColors.dashAccent,

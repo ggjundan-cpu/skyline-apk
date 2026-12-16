@@ -178,7 +178,7 @@ class _InstagramDownloaderScreenState extends State<InstagramDownloaderScreen> {
       final file = File('${tempDir.path}/skyline_ig_${DateTime.now().millisecondsSinceEpoch}.$extension');
       await file.writeAsBytes(response.bodyBytes);
 
-      await Share.shareXFiles([XFile(file.path)], text: 'Downloaded via DAZXNELTRAZ V2');
+      await Share.shareXFiles([XFile(file.path)], text: 'Downloaded via dazxneltraz v2');
     } catch (e) {
       if (mounted) showSyncSnack(context, 'Gagal membagikan: $e', error: true);
     } finally {

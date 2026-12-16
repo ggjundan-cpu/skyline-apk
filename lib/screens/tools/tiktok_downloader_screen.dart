@@ -85,7 +85,7 @@ class _TiktokDownloaderScreenState extends State<TiktokDownloaderScreen> {
 
       final titleRegExp = RegExp(r'<p class="maintext">([^<]+)</p>');
       final titleMatch = titleRegExp.firstMatch(html);
-      final title = titleMatch?.group(1) ?? 'DAZXNELTRAZ V2 Video';
+      final title = titleMatch?.group(1) ?? 'dazxneltraz v2 Video';
 
       setState(() {
         _videoData = {
@@ -144,7 +144,7 @@ class _TiktokDownloaderScreenState extends State<TiktokDownloaderScreen> {
 
       await Share.shareXFiles(
         [XFile(file.path)],
-        text: 'Downloaded via DAZXNELTRAZ V2 — ${_videoData!['creator']}',
+        text: 'Downloaded via dazxneltraz v2 — ${_videoData!['creator']}',
       );
     } catch (e) {
       if (mounted) showSyncSnack(context, 'Gagal membagikan: $e', error: true);

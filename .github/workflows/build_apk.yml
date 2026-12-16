@@ -1,4 +1,4 @@
-name: Build Skyline APK
+name: Build dazxneltraz v2 APK
 
 on:
   push:
@@ -32,9 +32,12 @@ jobs:
       - name: Build APK release
         run: flutter build apk --release --no-tree-shake-icons
 
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/dazxneltraz-v2.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: skyline-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: dazxneltraz-v2
+          path: build/app/outputs/flutter-apk/dazxneltraz-v2.apk
           retention-days: 30

@@ -116,7 +116,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 child: FadeTransition(
                   opacity: _fade,
                   child: Text(
-                    'DAZXNELTRAZ V2 · 2026',
+                    'dazxneltraz v2 · 2026',
                     textAlign: TextAlign.center,
                     style: AppTypography.welcomeMeta().copyWith(
                       letterSpacing: 2.2,
@@ -142,7 +142,7 @@ class _SplashTitleBlock extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'DAZXNELTRAZ V2',
+          'dazxneltraz v2',
           style: AppTypography.brandLogo(
             size: 36,
             color: _SplashTone.deep,

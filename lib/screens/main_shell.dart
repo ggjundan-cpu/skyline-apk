@@ -140,7 +140,7 @@ class _MainShellState extends State<MainShell> {
             foregroundColor: AppColors.dashText,
             elevation: 0,
             title: Text(
-              'DAZXNELTRAZ V2',
+              'dazxneltraz v2',
               style: AppTypography.brandLogo(size: 22, color: AppColors.dashText, shadow: AppColors.dashAccent),
             ),
             shape: const Border(
