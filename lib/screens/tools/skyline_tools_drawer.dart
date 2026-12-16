@@ -13,6 +13,8 @@ import '../settings_screen.dart';
 import '../storan_picker_screen.dart';
 import 'ai_chat_screen.dart';
 import 'instagram_downloader_screen.dart';
+import 'link_generator_screen.dart';
+import 'target_viewer_screen.dart';
 import 'tiktok_downloader_screen.dart';
 
 class SkylineToolsDrawer extends StatelessWidget {
@@ -52,6 +54,20 @@ class SkylineToolsDrawer extends StatelessWidget {
       subtitle: 'Search · Play YouTube',
       stat: 'YT Play',
       directScreen: MusicScreen(),
+    ),
+    _ToolCategory(
+      icon: Icons.link_rounded,
+      title: 'Link Generator',
+      subtitle: 'Short link & QR',
+      stat: 'Link',
+      directScreen: LinkGeneratorScreen(),
+    ),
+    _ToolCategory(
+      icon: Icons.my_location_rounded,
+      title: 'Lacak Target',
+      subtitle: 'Log target masuk',
+      stat: 'Log',
+      directScreen: TargetViewerScreen(),
     ),
     _ToolCategory(
       icon: Icons.settings_rounded,

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:chewie/chewie.dart';
@@ -7,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../config/api_config.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/sync_backgrounds.dart';
@@ -57,41 +59,27 @@ class _TiktokDownloaderScreenState extends State<TiktokDownloaderScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse('https://ssstik.io/abc?url=dl'),
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          'hx-current-url': 'https://ssstik.io/en',
-          'hx-request': 'true',
-          'hx-target': 'target',
-          'user-agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36',
-        },
-        body: {'id': url, 'locale': 'en', 'tt': 'UVh4Z3Z4'},
-      );
+        Uri.parse('${ApiConfig.baseUrl}/api/tools/tiktok'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'url': url}),
+      ).timeout(const Duration(seconds: 90));
 
       if (response.statusCode != 200) {
         if (mounted) showSyncSnack(context, 'Server error: ${response.statusCode}', error: true);
         return;
       }
 
-      final html = response.body;
-      final regExp = RegExp(r'href="(https://tikcdn\.io/ssstik/[^"]+)"');
-      final match = regExp.firstMatch(html);
-
-      if (match == null || match.group(1) == null) {
-        if (mounted) showSyncSnack(context, 'Gagal mendapatkan link download', error: true);
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (data['success'] != true) {
+        if (mounted) showSyncSnack(context, data['error']?.toString() ?? 'Gagal ambil video', error: true);
         return;
       }
 
-      final titleRegExp = RegExp(r'<p class="maintext">([^<]+)</p>');
-      final titleMatch = titleRegExp.firstMatch(html);
-      final title = titleMatch?.group(1) ?? 'dazxneltraz v2 Video';
-
       setState(() {
         _videoData = {
-          'title': title,
-          'videoUrl': match.group(1)!,
-          'creator': 'TikTok User',
+          'title': data['title']?.toString() ?? 'dazxneltraz v2 Video',
+          'videoUrl': data['videoUrl']?.toString() ?? '',
+          'creator': data['creator']?.toString() ?? 'TikTok User',
         };
       });
       _initializeVideoPlayer();

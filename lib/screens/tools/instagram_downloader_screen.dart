@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../config/api_config.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/sync_backgrounds.dart';
@@ -63,76 +64,39 @@ class _InstagramDownloaderScreenState extends State<InstagramDownloaderScreen> {
     });
 
     try {
-      final submitResponse = await http.post(
-        Uri.parse('https://kol.id/api/v2/downloader/instagram'),
-        headers: _headers,
-        body: {'url': url},
-      );
+      final response = await http.post(
+        Uri.parse('${ApiConfig.baseUrl}/api/tools/instagram'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'url': url}),
+      ).timeout(const Duration(seconds: 90));
 
-      if (submitResponse.statusCode != 200 && submitResponse.statusCode != 201) {
-        if (mounted) showSyncSnack(context, 'Server error: ${submitResponse.statusCode}', error: true);
+      if (response.statusCode != 200) {
+        if (mounted) showSyncSnack(context, 'Server error: ${response.statusCode}', error: true);
         return;
       }
 
-      final submitData = jsonDecode(submitResponse.body) as Map<String, dynamic>;
-      final requestId = submitData['data']?['request_id'] ?? submitData['request_id'];
-      if (requestId == null) {
-        if (mounted) showSyncSnack(context, 'Gagal menginisialisasi download', error: true);
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (data['success'] != true) {
+        if (mounted) showSyncSnack(context, data['error']?.toString() ?? 'Gagal ambil media', error: true);
         return;
       }
 
-      Map<String, dynamic>? finalData;
-      for (var attempt = 0; attempt < 15; attempt++) {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        final statusResponse = await http.get(
-          Uri.parse('https://kol.id/api/v2/downloader/status/$requestId'),
-          headers: _headers,
-        );
-        if (statusResponse.statusCode != 200) continue;
-
-        final statusData = jsonDecode(statusResponse.body) as Map<String, dynamic>;
-        final status = statusData['data']?['status']?.toString();
-        if (status == 'completed') {
-          finalData = Map<String, dynamic>.from(statusData['data'] as Map);
-          break;
-        }
-        if (status == 'failed') {
-          if (mounted) showSyncSnack(context, 'Download gagal di server', error: true);
-          return;
-        }
-      }
-
-      if (finalData == null) {
-        if (mounted) showSyncSnack(context, 'Proses download terlalu lama, coba lagi', error: true);
-        return;
-      }
-
-      String? dlLink = finalData['video_url']?.toString();
-      if (dlLink == null && finalData['slides'] is List && (finalData['slides'] as List).isNotEmpty) {
-        final slides = finalData['slides'] as List;
-        final videoSlide = slides.cast<Map>().firstWhere(
-              (s) => s['type'] == 'video',
-              orElse: () => slides.first as Map,
-            );
-        dlLink = videoSlide['url']?.toString();
-      }
-
-      if (dlLink == null || dlLink.isEmpty) {
+      final type = data['type']?.toString() ?? 'video';
+      final urlMedia = data['videoUrl']?.toString() ?? '';
+      if (urlMedia.isEmpty) {
         if (mounted) showSyncSnack(context, 'Media tidak ditemukan', error: true);
         return;
       }
 
-      final isVideo = finalData['type'] == 'slide' && dlLink.contains('.mp4') || finalData['video_url'] != null;
-
       setState(() {
         _mediaData = {
-          'url': dlLink,
-          'thumbnail': finalData!['thumbnail']?.toString() ?? '',
-          'type': isVideo ? 'video' : 'image',
+          'url': urlMedia,
+          'thumbnail': data['thumbnail']?.toString() ?? '',
+          'type': type == 'image' ? 'image' : 'video',
         };
       });
 
-      if (isVideo) _initializeVideoPlayer(dlLink);
+      if (type != 'image') _initializeVideoPlayer(urlMedia);
     } catch (e) {
       if (mounted) showSyncSnack(context, 'Koneksi gagal: $e', error: true);
     } finally {

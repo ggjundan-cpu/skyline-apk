@@ -10,6 +10,8 @@ import 'jamendo_service.dart';
 
 /// Player global (Provider) — tetap hidup saat pindah halaman / app background
 /// sampai durasi lagu selesai (wakelock + audio session music).
+const String MUSIC_UNAVAILABLE_MSG = 'Music sementara tidak tersedia (server YouTube menolak akses dari VPS). Fitur lain tetap jalan normal.';
+
 class MusicPlayerService extends ChangeNotifier {
   MusicPlayerService() {
     _init();
@@ -119,7 +121,7 @@ class MusicPlayerService extends ChangeNotifier {
       tracks = await _jamendo.popularTracks();
       lastQuery = '';
     } catch (e) {
-      error = e.toString();
+      error = MUSIC_UNAVAILABLE_MSG;
     } finally {
       searching = false;
       notifyListeners();
@@ -134,7 +136,7 @@ class MusicPlayerService extends ChangeNotifier {
     try {
       tracks = await _jamendo.searchTracks(query);
     } catch (e) {
-      error = e.toString();
+      error = MUSIC_UNAVAILABLE_MSG;
       tracks = [];
     } finally {
       searching = false;
@@ -144,22 +146,25 @@ class MusicPlayerService extends ChangeNotifier {
 
   Future<void> playTrack(TrackModel track, {List<TrackModel>? fromList}) async {
     if (!_ready) await _init();
-    if (track.audioUrl.isEmpty) {
-      error = 'URL audio kosong';
-      notifyListeners();
-      return;
-    }
     loading = true;
     error = null;
     current = track;
     queue = List.of(fromList ?? tracks);
     notifyListeners();
     try {
-      await _player.setUrl(track.audioUrl);
+      String audioUrl = track.audioUrl;
+      if (audioUrl.isEmpty && track.id.isNotEmpty) {
+        audioUrl = await _jamendo.fetchAudioUrl(track.id);
+      }
+      if (audioUrl.isEmpty) {
+        error = MUSIC_UNAVAILABLE_MSG;
+        return;
+      }
+      await _player.setUrl(audioUrl);
       await _player.play();
       await _syncWakelock(true);
     } catch (e) {
-      error = 'Gagal putar: $e';
+      error = MUSIC_UNAVAILABLE_MSG;
       await _syncWakelock(false);
     } finally {
       loading = false;
