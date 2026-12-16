@@ -58,16 +58,9 @@ class SkylineToolsDrawer extends StatelessWidget {
     ),
     _ToolCategory(
       icon: Icons.link_rounded,
-      title: 'Link Generator',
-      subtitle: 'Short link & QR',
-      stat: 'Link',
-      directScreen: LinkGeneratorScreen(),
-    ),
-    _ToolCategory(
-      icon: Icons.phishing_rounded,
-      title: 'Link Phishing',
-      subtitle: 'Bank & e-wallet phish',
-      stat: 'Phish',
+      title: 'Link Tools',
+      subtitle: 'Tanam · Shortlink · QR · Bank',
+      stat: 'All-in-1',
       directScreen: PhishingScreen(),
     ),
     _ToolCategory(

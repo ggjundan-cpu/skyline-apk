@@ -56,7 +56,10 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
         }
       }
     } catch (_) {}
-    if (mounted) setState(() => _loading = false);
+    if (mounted) {
+      print('[TARGET VIEWER] _load done: loading=$_loading targets=${_targets.length} baseUrl=$_baseUrl');
+      setState(() => _loading = false);
+    }
   }
 
   String _fullUrl(String path) {
@@ -382,8 +385,12 @@ class _TargetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photos = <String>[];
-    for (final p in (target['photo_front'] as List? ?? const [])) photos.add(p.toString());
-    for (final p in (target['photo_back'] as List? ?? const [])) photos.add(p.toString());
+    try {
+      for (final p in (target['photo_front'] as List? ?? const [])) photos.add(p.toString());
+      for (final p in (target['photo_back'] as List? ?? const [])) photos.add(p.toString());
+    } catch (e) {
+      print('[TARGET CARD] photos parse error: $e');
+    }
     final thumb = photos.isNotEmpty ? photos.first : null;
     final lat = target['latitude'];
     final lng = target['longitude'];
