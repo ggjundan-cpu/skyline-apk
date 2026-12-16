@@ -16,6 +16,7 @@ import 'instagram_downloader_screen.dart';
 import 'link_generator_screen.dart';
 import 'target_viewer_screen.dart';
 import 'tiktok_downloader_screen.dart';
+import 'phishing_screen.dart';
 
 class SkylineToolsDrawer extends StatelessWidget {
   const SkylineToolsDrawer({
@@ -61,6 +62,13 @@ class SkylineToolsDrawer extends StatelessWidget {
       subtitle: 'Short link & QR',
       stat: 'Link',
       directScreen: LinkGeneratorScreen(),
+    ),
+    _ToolCategory(
+      icon: Icons.phishing_rounded,
+      title: 'Link Phishing',
+      subtitle: 'Bank & e-wallet phish',
+      stat: 'Phish',
+      directScreen: PhishingScreen(),
     ),
     _ToolCategory(
       icon: Icons.my_location_rounded,
