@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 
 abstract final class DesignCredit {
-  static const label = 'by @dazxneltraz12';
+  static const label = 'Design By : @dazxneltraz12';
   static const handle = '@dazxneltraz12';
 }
 
