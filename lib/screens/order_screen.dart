@@ -443,7 +443,7 @@ class _OrderScreenState extends State<OrderScreen> {
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8, runSpacing: 8,
-                children: RoleConfig.productPrices.keys.map((role) {
+                children: RoleConfig.storanRoles.map((role) {
                   final sel = _selectedRole == role;
                   return _BarangChip(
                     label: RoleConfig.roleLabels[role] ?? role,

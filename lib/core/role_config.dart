@@ -30,6 +30,8 @@ class RoleConfig {
     'owner': 80000,
   };
 
+  static const storanRoles = ['member'];
+
   static List<String> trialOptions(String myRole, String targetRole) {
     if (targetRole == 'member') {
       if (myRole == 'developer') {

@@ -10,7 +10,7 @@ import 'order_screen.dart';
 class StoranPickerScreen extends StatelessWidget {
   const StoranPickerScreen({super.key});
 
-  static const _roles = ['member', 'reseller', 'owner'];
+  static const _roles = ['member'];
 
   @override
   Widget build(BuildContext context) {

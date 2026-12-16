@@ -25,7 +25,7 @@ class DashboardHomeScreen extends StatelessWidget {
     if (role == 'developer') return null;
     return CommandHubItem(
       title: 'Storan Akun',
-      subtitle: 'Pilih Member · Reseller · Owner',
+      subtitle: 'Pilih Member',
       tag: 'STORE',
       icon: Icons.shopping_bag_rounded,
       accent: const Color(0xFFFF4081),

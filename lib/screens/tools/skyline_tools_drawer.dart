@@ -67,7 +67,7 @@ class SkylineToolsDrawer extends StatelessWidget {
     return const _ToolCategory(
       icon: Icons.shopping_bag_rounded,
       title: 'Storan Akun',
-      subtitle: 'Member · Reseller · Owner',
+      subtitle: 'Member',
       stat: 'Store',
       directScreen: StoranPickerScreen(),
     );
