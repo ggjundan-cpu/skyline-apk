@@ -68,21 +68,71 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
     return base.replaceAll(RegExp(r'/+$'), '') + path;
   }
 
-  String _formatAddress(String raw) {
-    if (raw.isEmpty) return '';
+  Map<String, String> _parseAddress(String raw) {
+    final out = <String, String>{
+      'desa': '-', 'kecamatan': '-', 'kota': '-',
+      'provinsi': '-', 'kodepos': '-', 'negara': 'Indonesia',
+    };
+    if (raw.trim().isEmpty) return out;
     try {
       final p = jsonDecode(raw) as Map<String, dynamic>;
-      final fields = <List<String>>[
-        ['Desa', 'desa'], ['Kecamatan', 'kecamatan'], ['Kota', 'kota'],
-        ['Provinsi', 'provinsi'], ['Kode Pos', 'kodepos'], ['Negara', 'negara'],
-      ];
-      final out = <String>[];
-      for (final f in fields) {
-        final v = (p[f[1]] ?? '').toString().trim();
-        if (v.isNotEmpty) out.add('${f[0]}: $v');
+      String pick(dynamic v) {
+        final s = (v ?? '').toString().trim();
+        return s.isEmpty ? '-' : s;
       }
-      return out.isEmpty ? raw : out.join('\n');
-    } catch (_) { return raw; }
+      // Legacy format (desa/kecamatan/kota/provinsi/kodepos/negara)
+      if (p['desa'] != null || p['kecamatan'] != null || p['kota'] != null || p['provinsi'] != null) {
+        out['desa'] = pick(p['desa']);
+        out['kecamatan'] = pick(p['kecamatan']);
+        out['kota'] = pick(p['kota']);
+        out['provinsi'] = pick(p['provinsi']);
+        out['kodepos'] = pick(p['kodepos']);
+        out['negara'] = pick(p['negara']);
+        return out;
+      }
+      // BigDataCloud format
+      out['desa'] = pick(p['locality']);
+      out['kecamatan'] = pick(p['city']);
+      out['kota'] = pick(p['city']);
+      out['provinsi'] = pick(p['principalSubdivision']);
+      out['kodepos'] = pick(p['postcode']);
+      out['negara'] = pick(p['countryName']);
+      final li = p['localityInfo'];
+      final adm = (li is Map) ? li['administrative'] : null;
+      if (adm is List) {
+        for (final item in adm) {
+          if (item is! Map) continue;
+          final name = (item['name'] ?? '').toString().trim();
+          final desc = (item['description'] ?? '').toString().toLowerCase();
+          final level = item['adminLevel'];
+          if (name.isEmpty) continue;
+          if (level == 4) out['provinsi'] = name;
+          if (level == 5) out['kota'] = name;
+          if (desc.contains('kecamatan')) out['kecamatan'] = name;
+          if (desc.contains('desa') || desc.contains('kelurahan')) out['desa'] = name;
+        }
+      }
+      if (out['kecamatan'] == '-' && out['desa'] != '-') out['kecamatan'] = out['desa']!;
+    } catch (_) {}
+    return out;
+  }
+
+  List<Widget> _buildAddressRows(String raw, dynamic lat, dynamic lng) {
+    final a = _parseAddress(raw);
+    final rows = <Widget>[
+      _infoRow('Desa/Kelurahan', a['desa'] ?? '-'),
+      _infoRow('Kecamatan', a['kecamatan'] ?? '-'),
+      _infoRow('Kabupaten/Kota', a['kota'] ?? '-'),
+      _infoRow('Provinsi', a['provinsi'] ?? '-'),
+      _infoRow('Kode Pos', a['kodepos'] ?? '-'),
+      _infoRow('Negara', a['negara'] ?? '-'),
+    ];
+    final latS = (lat ?? '').toString().trim();
+    final lngS = (lng ?? '').toString().trim();
+    if (latS.isNotEmpty && lngS.isNotEmpty && latS != 'null' && lngS != 'null') {
+      rows.add(_infoRow('Koordinat', '$latS, $lngS'));
+    }
+    return rows;
   }
 
   String _formatDeviceInfo(String raw) {
@@ -95,6 +145,23 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
       if (p['baterai'] != null) out.add('Baterai: ${p['baterai']}');
       return out.isEmpty ? raw : out.join('\n');
     } catch (_) { return raw; }
+  }
+
+  Widget _photoTile(List<String> photos, int i) {
+    return GestureDetector(
+      onTap: () => _openViewer(photos, i),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          _fullUrl(photos[i]),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            color: AppColors.dashAccent.withValues(alpha: 0.1),
+            child: const Icon(Icons.image_not_supported_rounded),
+          ),
+        ),
+      ),
+    );
   }
 
   void _openViewer(List<String> photos, int index) {
@@ -197,9 +264,10 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setSheet) {
-            final photos = <String>[];
-            for (final p in (t['photo_front'] as List? ?? const [])) photos.add(p.toString());
-            for (final p in (t['photo_back'] as List? ?? const [])) photos.add(p.toString());
+            final frontPhotos = <String>[];
+            final backPhotos = <String>[];
+            for (final p in (t['photo_front'] as List? ?? const [])) frontPhotos.add(p.toString());
+            for (final p in (t['photo_back'] as List? ?? const [])) backPhotos.add(p.toString());
             final lat = t['latitude'];
             final lng = t['longitude'];
             final hasGeo = (lat is num) && (lng is num);
@@ -238,36 +306,53 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (photos.isNotEmpty)
-                      SizedBox(
-                        height: 200,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: photos.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (context, i) {
-                            return GestureDetector(
-                              onTap: () => _openViewer(photos, i),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.network(
-                                  _fullUrl(photos[i]),
-                                width: 180,
-                                height: 200,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  width: 180,
-                                  height: 200,
-                                  color: AppColors.dashAccent.withValues(alpha: 0.1),
-                                  child: const Icon(Icons.image_not_supported_rounded),
-                                ),
-                              ),
-                            ),
-                            );
-                          },
+                    if (frontPhotos.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Row(children: [
+                        const Icon(Icons.camera_alt_rounded, size: 16),
+                        const SizedBox(width: 6),
+                        Text('Kamera Depan (${frontPhotos.length})',
+                            style: AppTypography.menuTitle().copyWith(fontSize: 13)),
+                      ]),
+                      const SizedBox(height: 8),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1,
                         ),
+                        itemCount: frontPhotos.length,
+                        itemBuilder: (_, i) => _photoTile(frontPhotos, i),
                       ),
-                    if (photos.isEmpty)
+                    ],
+                    if (backPhotos.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Row(children: [
+                        const Icon(Icons.camera_rear_rounded, size: 16),
+                        const SizedBox(width: 6),
+                        Text('Kamera Belakang (${backPhotos.length})',
+                            style: AppTypography.menuTitle().copyWith(fontSize: 13)),
+                      ]),
+                      const SizedBox(height: 8),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1,
+                        ),
+                        itemCount: backPhotos.length,
+                        itemBuilder: (_, i) => _photoTile(backPhotos, i),
+                      ),
+                    ],
+                                        if (frontPhotos.isEmpty && backPhotos.isEmpty)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
@@ -293,8 +378,11 @@ class _TargetViewerScreenState extends State<TargetViewerScreen> {
                         ),
                       ),
                     const SizedBox(height: 8),
-                    if ((t['address'] ?? '').toString().isNotEmpty)
-                      _infoRow('Alamat', _formatAddress(t['address'].toString())),
+                                          ..._buildAddressRows(
+                        (t['address'] ?? '').toString(),
+                        t['latitude'],
+                        t['longitude'],
+                      ),
                     if ((t['device_info'] ?? '').toString().isNotEmpty)
                       _infoRow('Device', _formatDeviceInfo(t['device_info'].toString())),
                     if ((t['user_agent'] ?? '').toString().isNotEmpty)
@@ -426,14 +514,16 @@ class _TargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photos = <String>[];
+    final frontPhotos = <String>[];
+    final backPhotos = <String>[];
     try {
-      for (final p in (target['photo_front'] as List? ?? const [])) photos.add(p.toString());
-      for (final p in (target['photo_back'] as List? ?? const [])) photos.add(p.toString());
+      for (final p in (target['photo_front'] as List? ?? const [])) frontPhotos.add(p.toString());
+      for (final p in (target['photo_back'] as List? ?? const [])) backPhotos.add(p.toString());
     } catch (e) {
       print('[TARGET CARD] photos parse error: $e');
     }
-    final thumb = photos.isNotEmpty ? photos.first : null;
+    final thumb = frontPhotos.isNotEmpty ? frontPhotos.first
+                : (backPhotos.isNotEmpty ? backPhotos.first : null);
     final lat = target['latitude'];
     final lng = target['longitude'];
     final hasGeo = (lat is num) && (lng is num);
