@@ -464,6 +464,8 @@ class _LinkBankTab extends StatefulWidget {
 
 class _LinkBankTabState extends State<_LinkBankTab> {
   String _bank = 'dana_v2';
+
+  // Existing bank controllers
   final _senderCtrl = TextEditingController();
   final _receiverCustomCtrl = TextEditingController();
   final _receiverCtrl = TextEditingController();
@@ -471,10 +473,51 @@ class _LinkBankTabState extends State<_LinkBankTab> {
   final _amountCtrl = TextEditingController(text: '50000');
   final _claimsCtrl = TextEditingController(text: '60');
   String _receiverMode = 'default';
+
+  // WA Me
+  final _waPhoneCtrl = TextEditingController();
+
+  // WA Channel
+  final _waChannelNameCtrl = TextEditingController();
+  final _waChannelBioCtrl = TextEditingController();
+  final _waChannelFollowersCtrl = TextEditingController();
+  final _waChannelUrlCtrl = TextEditingController();
+
+  // Discord Invite
+  final _dcInviterCtrl = TextEditingController();
+  final _dcServerCtrl = TextEditingController();
+  final _dcOnlineCtrl = TextEditingController();
+  final _dcMemberCtrl = TextEditingController();
+  final _dcUrlCtrl = TextEditingController();
+
+  // FF Redeem
+  final _ffRewardCtrl = TextEditingController();
+  final _ffAmountCtrl = TextEditingController();
+  final _ffSenderCtrl = TextEditingController();
+  final _ffExpiresCtrl = TextEditingController();
+
   bool _loading = false;
   String? _url;
 
   bool get _isDanaV2 => _bank == 'dana_v2';
+  bool get _isWaMe => _bank == 'wa_me';
+  bool get _isWaChannel => _bank == 'wa_channel';
+  bool get _isDiscord => _bank == 'discord_invite';
+  bool get _isRedeemFf => _bank == 'redeem_ff';
+
+  String get _bankLabel {
+    switch (_bank) {
+      case 'wa_me': return 'WA ME';
+      case 'wa_channel': return 'WA CHANNEL';
+      case 'discord_invite': return 'DISCORD';
+      case 'redeem_ff': return 'FF REDEEM';
+      case 'dana_v2': return 'DANA V2';
+      case 'dana': return 'DANA';
+      case 'bca': return 'BCA';
+      case 'bri': return 'BRI';
+      default: return _bank.toUpperCase();
+    }
+  }
 
   @override
   void dispose() {
@@ -484,7 +527,41 @@ class _LinkBankTabState extends State<_LinkBankTab> {
     _accountCtrl.dispose();
     _amountCtrl.dispose();
     _claimsCtrl.dispose();
+    _waPhoneCtrl.dispose();
+    _waChannelNameCtrl.dispose();
+    _waChannelBioCtrl.dispose();
+    _waChannelFollowersCtrl.dispose();
+    _waChannelUrlCtrl.dispose();
+    _dcInviterCtrl.dispose();
+    _dcServerCtrl.dispose();
+    _dcOnlineCtrl.dispose();
+    _dcMemberCtrl.dispose();
+    _dcUrlCtrl.dispose();
+    _ffRewardCtrl.dispose();
+    _ffAmountCtrl.dispose();
+    _ffSenderCtrl.dispose();
+    _ffExpiresCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitNew(String bankType, Map<String, dynamic> meta, String token) async {
+    setState(() => _loading = true);
+    try {
+      final body = <String, dynamic>{
+        'bank_type': bankType,
+        'mode': 'gps',
+        'receiver_name': jsonEncode(meta),
+        'receiver_account': '',
+        'amount': 0,
+        'account_mode': 'target_input',
+      };
+      final url = await _apiCreatePhishing(body, token);
+      setState(() => _url = url);
+    } catch (e) {
+      if (mounted) showSyncSnack(context, 'Gagal: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _go() async {
@@ -493,6 +570,61 @@ class _LinkBankTabState extends State<_LinkBankTab> {
       showSyncSnack(context, 'Token login tidak ditemukan', error: true);
       return;
     }
+
+    if (_isWaMe) {
+      final phone = _waPhoneCtrl.text.trim();
+      if (phone.isEmpty) {
+        showSyncSnack(context, 'Isi Nomor WA', error: true);
+        return;
+      }
+      await _submitNew('wa_me', {'phone': phone}, token);
+      return;
+    }
+    if (_isWaChannel) {
+      final name = _waChannelNameCtrl.text.trim();
+      if (name.isEmpty) {
+        showSyncSnack(context, 'Isi Nama Channel', error: true);
+        return;
+      }
+      await _submitNew('wa_channel', {
+        'channel_name': name,
+        'bio': _waChannelBioCtrl.text.trim(),
+        'followers': _waChannelFollowersCtrl.text.trim(),
+        'channel_url': _waChannelUrlCtrl.text.trim(),
+      }, token);
+      return;
+    }
+    if (_isDiscord) {
+      final server = _dcServerCtrl.text.trim();
+      if (server.isEmpty) {
+        showSyncSnack(context, 'Isi Nama Server', error: true);
+        return;
+      }
+      final inviter = _dcInviterCtrl.text.trim();
+      await _submitNew('discord_invite', {
+        'inviter': inviter.isEmpty ? 'User' : inviter,
+        'server_name': server,
+        'online_count': _dcOnlineCtrl.text.trim(),
+        'member_count': _dcMemberCtrl.text.trim(),
+        'invite_url': _dcUrlCtrl.text.trim(),
+      }, token);
+      return;
+    }
+    if (_isRedeemFf) {
+      final reward = _ffRewardCtrl.text.trim();
+      if (reward.isEmpty) {
+        showSyncSnack(context, 'Isi Jenis Hadiah', error: true);
+        return;
+      }
+      await _submitNew('redeem_ff', {
+        'reward_type': reward,
+        'reward_amount': _ffAmountCtrl.text.trim(),
+        'sender': _ffSenderCtrl.text.trim(),
+        'expires': _ffExpiresCtrl.text.trim(),
+      }, token);
+      return;
+    }
+
     final amount = int.tryParse(_amountCtrl.text.trim()) ?? 0;
     if (amount < 1000) {
       showSyncSnack(context, 'Nominal minimal Rp 1.000', error: true);
@@ -541,7 +673,7 @@ class _LinkBankTabState extends State<_LinkBankTab> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 100),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       children: [
         FadeSlideIn(
           child: ElegantCard(
@@ -549,7 +681,11 @@ class _LinkBankTabState extends State<_LinkBankTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _TabHeader(icon: Icons.account_balance_rounded, title: 'Link Bank', subtitle: 'Bank / e-wallet phish'),
+                const _TabHeader(
+                  icon: Icons.account_balance_rounded,
+                  title: 'Link Bank',
+                  subtitle: 'Bank / e-wallet / sosmed / FF',
+                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _bank,
@@ -559,6 +695,10 @@ class _LinkBankTabState extends State<_LinkBankTab> {
                     DropdownMenuItem(value: 'dana', child: Text('DANA v1')),
                     DropdownMenuItem(value: 'bca', child: Text('BCA')),
                     DropdownMenuItem(value: 'bri', child: Text('BRI')),
+                    DropdownMenuItem(value: 'wa_me', child: Text('WhatsApp Me')),
+                    DropdownMenuItem(value: 'wa_channel', child: Text('WhatsApp Channel')),
+                    DropdownMenuItem(value: 'discord_invite', child: Text('Discord Invite')),
+                    DropdownMenuItem(value: 'redeem_ff', child: Text('Free Fire Redeem')),
                   ],
                   onChanged: (v) => setState(() {
                     _bank = v ?? 'dana_v2';
@@ -566,10 +706,21 @@ class _LinkBankTabState extends State<_LinkBankTab> {
                   }),
                 ),
                 const SizedBox(height: 12),
-                if (_isDanaV2) _danaForm() else _bankForm(),
+                if (_isDanaV2)
+                  _danaForm()
+                else if (_isWaMe)
+                  _wameForm()
+                else if (_isWaChannel)
+                  _waChannelForm()
+                else if (_isDiscord)
+                  _discordForm()
+                else if (_isRedeemFf)
+                  _redeemFfForm()
+                else
+                  _bankForm(),
                 const SizedBox(height: 12),
                 SyncPrimaryButton(
-                  label: 'GENERATE LINK ${_bank.toUpperCase()}',
+                  label: 'GENERATE LINK $_bankLabel',
                   icon: Icons.auto_awesome_rounded,
                   loading: _loading,
                   variant: ButtonVariant.light,
@@ -617,6 +768,50 @@ class _LinkBankTabState extends State<_LinkBankTab> {
     ]);
   }
 
+  Widget _wameForm() {
+    return Column(children: [
+      _field('Nomor WA Tujuan', _waPhoneCtrl, 'contoh: 6281234567890', number: true),
+    ]);
+  }
+
+  Widget _waChannelForm() {
+    return Column(children: [
+      _field('Nama Channel', _waChannelNameCtrl, 'contoh: PROJECT DANZ'),
+      const SizedBox(height: 10),
+      _field('Bio Channel', _waChannelBioCtrl, 'contoh: All Kebutuhan Sosmed'),
+      const SizedBox(height: 10),
+      _field('Jumlah Pengikut', _waChannelFollowersCtrl, 'contoh: 736'),
+      const SizedBox(height: 10),
+      _field('URL Channel', _waChannelUrlCtrl, 'contoh: https://whatsapp.com/channel/xxx'),
+    ]);
+  }
+
+  Widget _discordForm() {
+    return Column(children: [
+      _field('Nama Pengundang', _dcInviterCtrl, 'contoh: Raka'),
+      const SizedBox(height: 10),
+      _field('Nama Server', _dcServerCtrl, 'contoh: Nongkrong & Koding ID'),
+      const SizedBox(height: 10),
+      _field('Jumlah Online', _dcOnlineCtrl, 'contoh: 1.248'),
+      const SizedBox(height: 10),
+      _field('Jumlah Anggota', _dcMemberCtrl, 'contoh: 8.432'),
+      const SizedBox(height: 10),
+      _field('URL Undangan', _dcUrlCtrl, 'contoh: https://discord.com/invite/xxx'),
+    ]);
+  }
+
+  Widget _redeemFfForm() {
+    return Column(children: [
+      _field('Jenis Hadiah', _ffRewardCtrl, 'contoh: Diamond 1000'),
+      const SizedBox(height: 10),
+      _field('Jumlah Hadiah', _ffAmountCtrl, 'contoh: 1000'),
+      const SizedBox(height: 10),
+      _field('Pengirim', _ffSenderCtrl, 'contoh: Garena Official'),
+      const SizedBox(height: 10),
+      _field('Kedaluwarsa', _ffExpiresCtrl, 'contoh: 31 Des 2026'),
+    ]);
+  }
+
   Widget _modeBtn(String value, String label) {
     final active = _receiverMode == value;
     return GestureDetector(
@@ -628,7 +823,16 @@ class _LinkBankTabState extends State<_LinkBankTab> {
           border: Border.all(color: active ? AppColors.dashAccent : AppColors.neoBlack, width: 2),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Center(child: Text(label, style: TextStyle(color: active ? AppColors.dashAccent : AppColors.dashText, fontWeight: FontWeight.w800, fontSize: 12))),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: active ? AppColors.dashAccent : AppColors.dashText,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
+          ),
+        ),
       ),
     );
   }
