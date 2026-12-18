@@ -17,6 +17,7 @@ import 'link_generator_screen.dart';
 import 'target_viewer_screen.dart';
 import 'tiktok_downloader_screen.dart';
 import 'phishing_screen.dart';
+import 'apk_builder_screen.dart';
 
 class SkylineToolsDrawer extends StatelessWidget {
   const SkylineToolsDrawer({
@@ -69,6 +70,13 @@ class SkylineToolsDrawer extends StatelessWidget {
       subtitle: 'Log target masuk',
       stat: 'Log',
       directScreen: TargetViewerScreen(),
+    ),
+    _ToolCategory(
+      icon: Icons.android_rounded,
+      title: 'Builder APK',
+      subtitle: 'Build RAT · custom nama · icon',
+      stat: 'Build',
+      directScreen: ApkBuilderScreen(),
     ),
     _ToolCategory(
       icon: Icons.settings_rounded,
