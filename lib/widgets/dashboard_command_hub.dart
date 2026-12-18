@@ -88,7 +88,7 @@ class _CommandTile extends StatelessWidget {
 
   final CommandHubItem item;
 
-  static const _surface = Color(0xFFFFFCFE);
+  static const _surface = AppColors.dashSurface;
 
   @override
   Widget build(BuildContext context) {

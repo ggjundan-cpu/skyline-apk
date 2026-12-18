@@ -128,7 +128,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFCFE),
+        backgroundColor: AppColors.dashSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: AppColors.dashAccent.withValues(alpha: 0.12)),

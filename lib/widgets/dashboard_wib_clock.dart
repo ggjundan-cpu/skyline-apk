@@ -12,7 +12,7 @@ class DashboardWibClock extends StatefulWidget {
 }
 
 class _DashboardWibClockState extends State<DashboardWibClock> with SingleTickerProviderStateMixin {
-  static const _surface = Color(0xFFFFFCFE);
+  static const _surface = AppColors.dashSurface;
 
   AnimationController? _pulseCtrl;
   Timer? _timer;

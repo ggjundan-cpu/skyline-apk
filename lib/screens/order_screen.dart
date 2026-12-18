@@ -262,7 +262,7 @@ class _OrderScreenState extends State<OrderScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFCFE),
+        backgroundColor: AppColors.dashSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: AppColors.dashAccent.withValues(alpha: 0.12)),
@@ -879,7 +879,7 @@ class _StepIndicator extends StatelessWidget {
 class _ElegantCard extends StatelessWidget {
   const _ElegantCard({required this.child, this.padding = const EdgeInsets.all(18), this.accent = false});
   final Widget child; final EdgeInsets padding; final bool accent;
-  static const surface = Color(0xFFFFFCFE);
+  static const surface = AppColors.dashSurface;
 
   @override
   Widget build(BuildContext context) {

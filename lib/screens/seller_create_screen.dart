@@ -253,7 +253,7 @@ class _SellerCreateScreenState extends State<SellerCreateScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFCFE),
+        backgroundColor: AppColors.dashSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Akun Aktif', style: AppTypography.menuTitle()),
         content: Column(

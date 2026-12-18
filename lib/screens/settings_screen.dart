@@ -457,7 +457,7 @@ class _ElegantCard extends StatelessWidget {
   final EdgeInsets padding;
   final bool accent;
 
-  static const _surface = Color(0xFFFFFFFF);
+  static const _surface = AppColors.dashSurface;
 
   @override
   Widget build(BuildContext context) {
