@@ -99,7 +99,7 @@ class ElegantCard extends StatelessWidget {
   final bool accent;
   final VoidCallback? onTap;
 
-  static const surface = AppColors.dashSurface;
+  static const surface = Color(0xFFFFFFFF);
 
   @override
   Widget build(BuildContext context) {
