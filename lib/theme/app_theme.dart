@@ -20,13 +20,13 @@ class AppColors {
   static const border = Color(0xFF000000);
 
   // Neo-Brutal light (primary UI)
-  static const dashBg = Color(0xFFFFFDF5); // warm paper
-  static const dashSurface = Color(0xFFFFFFFF);
+  static const dashBg = Color(0xFF0A0A0F); // warm paper
+  static const dashSurface = Color(0xFF16161E);
   static const dashAccent = Color(0xFFFF3D71); // hot pink
   static const dashAccent2 = Color(0xFFFFE566); // bold yellow
-  static const dashAccentSoft = Color(0xFFFFB6D9);
-  static const dashText = Color(0xFF0A0A0A);
-  static const dashTextMuted = Color(0xFF5A5A5A);
+  static const dashAccentSoft = Color(0xFF3D1A26);
+  static const dashText = Color(0xFFF0F0F5);
+  static const dashTextMuted = Color(0xFF8A8A99);
 
   // Extra neo accents
   static const neoYellow = Color(0xFFFFE566);
@@ -34,7 +34,7 @@ class AppColors {
   static const neoLime = Color(0xFF76FF03);
   static const neoOrange = Color(0xFFFF6D00);
   static const neoPurple = Color(0xFFD500F9);
-  static const neoBlack = Color(0xFF000000);
+  static const neoBlack = Color(0xFFE8E8F0);
   static const neoWhite = Color(0xFFFFFFFF);
 }
 
